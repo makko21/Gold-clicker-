@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#241b50">
+<title>Золотой кликер</title>
+<style>
+:root{color-scheme:dark;--panel:#222b52;--muted:#bdc8e8;--gold:#ffcf4d}
+*{box-sizing:border-box}
+body{margin:0;padding:16px;background:linear-gradient(145deg,#171333,#27265c 55%,#47265f);color:#fff;font-family:system-ui,-apple-system,Segoe UI,sans-serif}
+main{max-width:620px;margin:auto;display:grid;gap:12px}
+header{text-align:center;padding:20px 12px;border-radius:20px;background:linear-gradient(120deg,#7445d9,#e04eaa,#f59d36)}
+h1{font-size:25px;margin:5px 0}h2{font-size:17px;margin:0 0 5px}
+.sub{font-size:12px;color:#d9def5}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}
+.panel{background:linear-gradient(145deg,#222b52,#18203c);border:1px solid #ffffff20;border-radius:17px;padding:13px}
+.stat{font-size:23px;font-weight:900;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.center{text-align:center}
+.coin{width:174px;height:174px;border-radius:50%;border:7px solid #ffe88a;background:radial-gradient(circle at 35% 25%,#fff5a9,#ffb52e 50%,#f07812 85%);box-shadow:0 0 0 8px #ffbd3c25,0 10px 35px #ff9f2660,inset 0 -9px 0 #d66b19;color:#73380a;font-size:23px;font-weight:1000;display:flex;flex-direction:column;align-items:center;justify-content:center;margin:10px auto;cursor:pointer;transition:transform .1s}
+.coin:active{transform:scale(.9)}
+button{font:inherit;touch-action:manipulation;cursor:pointer}
+button:disabled{opacity:.42;cursor:not-allowed}
+.tabs{display:flex;gap:7px}.tab{flex:1;padding:10px 3px;border:0;border-radius:10px;background:#ffffff17;color:white;font-size:12px;font-weight:800}.tab.active{background:#a34cf5}
+.buy{width:100%;display:flex;justify-content:space-between;align-items:center;gap:8px;text-align:left;background:#ffffff12;border:1px solid #ffffff20;border-radius:12px;padding:11px;margin-top:8px;color:white}
+.buy:active{transform:scale(.98)}.muted{color:var(--muted);font-size:12px}.price{color:#ffe28b;font-weight:900;text-align:right;font-size:13px;white-space:nowrap}
+.goldbtn{background:linear-gradient(120deg,#ffdf55,#f59b16);color:#58340a;border:0;border-radius:12px;padding:12px;font-weight:900;width:100%;margin-top:10px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.bar{height:8px;background:#ffffff20;border-radius:20px;overflow:hidden;margin-top:10px}.bar div{height:100%;background:linear-gradient(90deg,#f9d34b,#ff9c31)}
+.small{background:#ffffff17;border:1px solid #ffffff30;color:white;border-radius:9px;padding:8px 10px;font-size:12px}
+#toast{min-height:20px;text-align:center;color:#ffe28b;font-weight:700;font-size:13px}
+@media(min-width:520px){body{padding:24px}.coin{width:190px;height:190px}}
+</style>
+</head>
+<body>
+<main>
+<header><div>✨ ТВОЯ ИМПЕРИЯ ✨</div><h1>ЗОЛОТОЙ КЛИКЕР</h1><div class="sub">Кликай • Покупай • Развивайся</div></header>
+<section class="stats">
+<div class="panel"><div class="muted">💰 Баланс</div><div class="stat" id="money">0</div><div class="muted">монет</div></div>
+<div class="panel"><div class="muted">🪙 Золотые слитки</div><div class="stat" id="gold">0</div><div class="muted">голды</div></div>
+<div class="panel"><div class="muted">⚡ За клик</div><div class="stat" id="power">+1</div><div class="muted">монет</div></div>
+<div class="panel"><div class="muted">📈 В секунду</div><div class="stat" id="rate">0</div><div class="muted">монет</div></div>
+</section>
+<section class="panel center"><div class="muted">НАЖИМАЙ НА МОНЕТУ, ЧТОБЫ ЗАРАБАТЫВАТЬ</div><button class="coin" id="clicker">💰<span>КЛИК!</span><small>+<b id="clickval">1</b></small></button><div class="muted">Всего кликов: <b id="totalclick">0</b></div></section>
+<section class="panel">
+<div class="row"><div><h2>🏦 Пассивный доход</h2><div class="muted">Доход помощников копится здесь</div></div><div class="center"><div class="muted">Накоплено</div><b id="pending" style="color:#ffe28b;font-size:20px">0</b></div></div>
+<div class="bar"><div id="pendingbar" style="width:0%"></div></div><button class="goldbtn" id="collect">💰 ЗАБРАТЬ ДОХОД</button>
+</section>
+<nav class="tabs"><button class="tab active" data-tab="helpers">👷 Помощники</button><button class="tab" data-tab="upgrades">⚡ Улучшения</button><button class="tab" data-tab="goldshop">🏆 Золотой магазин</button></nav>
+<section class="panel"><h2 id="shoptitle">👷 Помощники</h2><div class="muted" id="shopdesc">Покупай помощников — они работают автоматически!</div><div id="items"></div></section>
+<section class="panel"><h2>🏆 Биржа золота</h2><div class="muted">Обменивай 1 000 000 монет на 1 золотой слиток. Золото открывает особые улучшения.</div><div class="row" style="margin-top:12px"><b>💰 1 000 000</b><b style="color:#ffe28b">➜ 1 🪙</b></div><button class="goldbtn" id="exchange">🪙 ОБМЕНЯТЬ НА ЗОЛОТО</button></section>
+<section class="panel"><h2>📊 Статистика империи</h2><div class="stats" style="margin-top:12px"><div><div class="muted">Всего заработано</div><b id="earned">0</b></div><div><div class="muted">Покупок</div><b id="purchases">0</b></div><div><div class="muted">Помощников</div><b id="workers">0</b></div><div><div class="muted">Время игры</div><b id="playtime">0 сек.</b></div></div><button class="small" id="reset" style="margin-top:15px">🔄 Начать заново</button><span class="muted" id="saved" style="float:right;margin-top:17px">Автосохранение включено</span></section>
+<div id="toast" aria-live="polite"></div>
+</main>
+<script>
+(()=>{
+const $=id=>document.getElementById(id);
+const helpers=[
+{name:'👶 Стажёр',desc:'Помогает собирать монеты',cost:25,rate:1},
+{name:'🧑‍🌾 Рабочий',desc:'Честно трудится каждый день',cost:150,rate:5},
+{name:'🧑‍🔧 Механик',desc:'Ускоряет производство',cost:800,rate:20},
+{name:'🏪 Магазин',desc:'Приносит стабильную прибыль',cost:4000,rate:75},
+{name:'🏭 Фабрика',desc:'Настоящее производство монет',cost:20000,rate:300},
+{name:'🚀 Робот',desc:'Работает без отдыха',cost:100000,rate:1500},
+{name:'🏙️ Бизнес-центр',desc:'Огромный поток прибыли',cost:500000,rate:7000},
+{name:'🌍 Корпорация',desc:'Мировой масштаб бизнеса',cost:2500000,rate:35000},
+{name:'🪐 Космическая станция',desc:'Добыча ресурсов в космосе',cost:15000000,rate:180000},
+{name:'👑 Золотая империя',desc:'Невероятное производство',cost:100000000,rate:1000000}
+];
+const upgrades=[
+{name:'👆 Сильный палец',desc:'+1 монета за клик',cost:20,add:1},
+{name:'💪 Мощный клик',desc:'+5 монет за клик',cost:250,add:5},
+{name:'⚡ Суперклик',desc:'+25 монет за клик',cost:2500,add:25},
+{name:'🔥 Мегаклик',desc:'+100 монет за клик',cost:25000,add:100},
+{name:'💎 Алмазный клик',desc:'+500 монет за клик',cost:250000,add:500},
+{name:'🌟 Космический клик',desc:'+2500 монет за клик',cost:2500000,add:2500},
+{name:'👑 Божественный клик',desc:'+15000 монет за клик',cost:25000000,add:15000}
+];
+const goldItems=[
+{name:'🥇 Золотой палец',desc:'+50 000 к клику',cost:1,kind:'click',add:50000},
+{name:'🏦 Золотой банк',desc:'+100 000 монет/сек',cost:2,kind:'rate',add:100000},
+{name:'💎 Алмазная фабрика',desc:'+500 000 монет/сек',cost:5,kind:'rate',add:500000},
+{name:'🚀 Золотая ракета',desc:'+2 500 000 монет/сек',cost:12,kind:'rate',add:2500000},
+{name:'🌌 Межгалактический завод',desc:'+15 000 000 монет/сек',cost:30,kind:'rate',add:15000000},
+{name:'👑 Императорский трон',desc:'+100 000 000 монет/сек',cost:100,kind:'rate',add:100000000}
+];
+const fresh=()=>({money:0,gold:0,pending:0,power:1,earned:0,clicks:0,purchases:0,play:0,counts:Array(helpers.length).fill(0),hcost:helpers.map(x=>x.cost),ucost:upgrades.map(x=>x.cost),gcost:goldItems.map(x=>x.cost),boughtU:Array(upgrades.length).fill(false),boughtG:Array(goldItems.length).fill(false),extraRate:0});
+let s=fresh(),tab='helpers',last=Date.now(),toastTimer;
+try{const saved=localStorage.getItem('goldClickerSave');if(saved){const parsed=JSON.parse(saved);if(parsed&&Array.isArray(parsed.counts)&&parsed.counts.length===helpers.length)s={...fresh(),...parsed};}}catch(e){}
+const fmt=n=>Math.floor(n).toLocaleString('ru-RU');
+const notify=t=>{$('toast').textContent=t;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').textContent='',2200)};
+const income=()=>helpers.reduce((a,x,i)=>a+x.rate*s.counts[i],0)+s.extraRate;
+const earn=n=>{s.money+=n;s.earned+=n};
+function save(){try{localStorage.setItem('goldClickerSave',JSON.stringify(s));$('saved').textContent='Прогресс сохранён ✓'}catch(e){$('saved').textContent='Не удалось сохранить'}}
+function render(){
+$('money').textContent=fmt(s.money);$('gold').textContent=fmt(s.gold);$('power').textContent='+'+fmt(s.power);$('rate').textContent=fmt(income());$('clickval').textContent=fmt(s.power);$('totalclick').textContent=fmt(s.clicks);$('pending').textContent=fmt(s.pending);$('pendingbar').style.width=(s.pending?Math.min(100,s.pending/(income()*30||1)*100):0)+'%';$('earned').textContent=fmt(s.earned);$('purchases').textContent=fmt(s.purchases);$('workers').textContent=fmt(s.counts.reduce((a,b)=>a+b,0));$('playtime').textContent=fmt(s.play)+' сек.';$('exchange').disabled=s.money<1000000;$('collect').disabled=s.pending<1;
+$('shoptitle').textContent=tab==='helpers'?'👷 Помощники':tab==='upgrades'?'⚡ Улучшения':'🏆 Золотые улучшения';
+$('shopdesc').textContent=tab==='helpers'?'Каждый помощник приносит доход каждую секунду.':tab==='upgrades'?'Увеличивай заработок за каждый клик.':'Особые мощные улучшения за золотые слитки.';
+$('items').replaceChildren();const arr=tab==='helpers'?helpers:tab==='upgrades'?upgrades:goldItems;
+arr.forEach((x,i)=>{
+const cost=tab==='helpers'?s.hcost[i]:tab==='upgrades'?s.ucost[i]:s.gcost[i],done=tab==='upgrades'?s.boughtU[i]:tab==='goldshop'?s.boughtG[i]:false,can=tab==='goldshop'?s.gold>=cost:s.money>=cost;
+const btn=document.createElement('button');btn.className='buy';btn.disabled=done||!can;
+const info=document.createElement('div'),name=document.createElement('b'),desc=document.createElement('div'),owned=document.createElement('div'),price=document.createElement('div');
+name.textContent=x.name;desc.className='muted';desc.textContent=x.desc;owned.className='muted';owned.textContent=tab==='helpers'?'Количество: '+s.counts[i]:(done?'Куплено':'Не куплено');info.append(name,desc,owned);
+price.className='price';price.textContent=done?'✓ Куплено':fmt(cost)+(tab==='goldshop'?' 🪙':' 💰');btn.append(info,price);btn.onclick=()=>buy(i);$('items').append(btn);
+});
+}
+function buy(i){
+if(tab==='helpers'){if(s.money<s.hcost[i])return;s.money-=s.hcost[i];s.counts[i]++;s.hcost[i]=Math.ceil(s.hcost[i]*1.5)}
+else if(tab==='upgrades'){if(s.money<s.ucost[i]||s.boughtU[i])return;s.money-=s.ucost[i];s.power+=upgrades[i].add;s.boughtU[i]=true;s.ucost[i]=Math.ceil(s.ucost[i]*1.5)}
+else{if(s.gold<s.gcost[i]||s.boughtG[i])return;s.gold-=s.gcost[i];const x=goldItems[i];if(x.kind==='click')s.power+=x.add;else s.extraRate+=x.add;s.boughtG[i]=true;s.gcost[i]=Math.ceil(s.gcost[i]*1.5)}
+s.purchases++;notify('🎉 Покупка совершена!');save();render();
+}
+$('clicker').onclick=()=>{earn(s.power);s.clicks++;$('clicker').animate([{transform:'scale(1)'},{transform:'scale(.9)'},{transform:'scale(1)'}],{duration:140});render()};
+$('collect').onclick=()=>{const n=Math.floor(s.pending);if(n<1)return;s.pending-=n;earn(n);notify('💰 Забрано '+fmt(n)+' монет!');save();render()};
+$('exchange').onclick=()=>{if(s.money<1000000)return;s.money-=1000000;s.gold++;notify('🥇 Получен золотой слиток!');save();render()};
+document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;document.querySelectorAll('[data-tab]').forEach(z=>z.classList.toggle('active',z===b));render()});
+$('reset').onclick=()=>{if(!confirm('Точно начать игру заново? Весь прогресс будет потерян.'))return;s=fresh();save();render();notify('Новая империя создана!')};
+setInterval(()=>{const now=Date.now(),dt=Math.min((now-last)/1000,2);last=now;s.pending+=income()*dt;s.play+=dt;render()},500);
+setInterval(save,5000);window.addEventListener('beforeunload',save);render();
+})();
+</script>
+</body>
+</html>
